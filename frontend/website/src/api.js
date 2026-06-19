@@ -53,3 +53,21 @@ export async function testEndpoint(url) {
     return false;
   }
 }
+
+export async function createJiraTicket(requestId, sourceSystem, riskScore) {
+  const res = await fetch(`${API}/jira/create`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      request_id: requestId,
+      source_system: sourceSystem || "api",
+      risk_score: riskScore,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to create Jira ticket");
+  }
+  return res.json();
+}
+

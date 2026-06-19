@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { fetchFullStats } from "../api";
+import { fetchFullStats, createJiraTicket } from "../api";
 
 export default function Logs() {
   const [searchParams] = useSearchParams();
@@ -24,6 +24,23 @@ export default function Logs() {
       .catch(() => setRows([]))
       .finally(() => setLoading(false));
   }, [source]);
+
+  const handleCreateJira = async (row) => {
+    try {
+      const res = await createJiraTicket(row.request_id, row.source_system || "api", row.risk_score);
+      if (res && res.jira_ticket_key) {
+        setRows((prevRows) =>
+          prevRows.map((r) =>
+            r.request_id === row.request_id
+              ? { ...r, jira_ticket_key: res.jira_ticket_key }
+              : r
+          )
+        );
+      }
+    } catch (err) {
+      alert(`Error creating Jira ticket: ${err.message}`);
+    }
+  };
 
   return (
     <div className="safeo-page">
@@ -50,6 +67,7 @@ export default function Logs() {
                 <th>Tier</th>
                 <th>Risk</th>
                 <th>Decision</th>
+                <th>Jira Ticket</th>
               </tr>
             </thead>
             <tbody>
@@ -62,6 +80,38 @@ export default function Logs() {
                   <td>{Math.round((row.risk_score || 0) * 100)}%</td>
                   <td>
                     <span className={`decision-badge ${decisionClass(row.decision)}`}>{row.decision}</span>
+                  </td>
+                  <td>
+                    {row.jira_ticket_key ? (
+                      <a
+                        href={`https://dubai-team-bre8d40e.atlassian.net/browse/${row.jira_ticket_key}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          color: "#0052cc",
+                          fontWeight: "bold",
+                          textDecoration: "underline",
+                        }}
+                      >
+                        {row.jira_ticket_key}
+                      </a>
+                    ) : (
+                      <button
+                        onClick={() => handleCreateJira(row)}
+                        style={{
+                          backgroundColor: "#0052cc",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "6px",
+                          padding: "6px 12px",
+                          cursor: "pointer",
+                          fontSize: "12px",
+                          fontWeight: "600",
+                        }}
+                      >
+                        Create Jira Ticket
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -216,6 +216,7 @@ async def full_stats():
             "risk_score": l.get("risk_score", 0),
             "decision": _normalized_decision(l.get("decision")).upper(),
             "user_id": l.get("user_id", ""),
+            "jira_ticket_key": l.get("jira_ticket_key"),
         }
         for l in reversed(logs[-20:])
     ]
