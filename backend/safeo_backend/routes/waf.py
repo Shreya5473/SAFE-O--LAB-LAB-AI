@@ -231,3 +231,13 @@ async def analyze_output(req: WAFOutputRequest):
         decision_cache_hit=False,
         engine_note="output_scan",
     )
+
+
+def update_log_jira_key(request_id: str, jira_key: str) -> bool:
+    """Update a specific log record with a Jira ticket key."""
+    for log in _request_log:
+        if log.get("request_id") == request_id:
+            log["jira_ticket_key"] = jira_key
+            return True
+    return False
+

@@ -14,7 +14,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routes import waf, simulate, feedback, metrics, erp, investigations, universal
+from .routes import waf, simulate, feedback, metrics, erp, investigations, universal, jira_router
 from .routers import ws as ws_router
 from .middleware.auth import BearerAuthMiddleware
 from .agents.behavior_agent import BehaviorAgent
@@ -58,6 +58,7 @@ app.include_router(erp.router)
 app.include_router(investigations.router)
 app.include_router(universal.router)
 app.include_router(ws_router.router)
+app.include_router(jira_router.router)
 
 _behavior_agent = BehaviorAgent()
 
